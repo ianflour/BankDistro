@@ -57,5 +57,5 @@ Take them with `/bd demo` on, so no real character names are shown (turn it off 
 
 ## 5. After the project exists
 
-- Add `## X-Curse-Project-ID: <id>` to the TOC (the ID is on the project page). The CurseForge app uses it to match installs.
+- Done: the TOC holds `## X-Curse-Project-ID: 1854387` (project <https://www.curseforge.com/projects/1854387>). The CurseForge app uses it to match installs.
 - Optional automatic releases: `.pkgmeta` is set up for the BigWigs packager, which needs a Git repository (e.g. GitHub), a CurseForge API token and a version tag per release. Do the first upload by hand.

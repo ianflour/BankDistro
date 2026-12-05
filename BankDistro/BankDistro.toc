@@ -5,6 +5,8 @@
 ## Version: 1.8.0
 ## Category: Inventory
 ## X-License: GPL-3.0
+## X-Curse-Project-ID: 1854387
+## X-Website: https://github.com/ianflour/BankDistro
 ## X-Credits: Recipe and reagent data generated from ForeverRecipes (GPL-3.0) and CMaNGOS Classic DB (GPL-3.0); item classes from ForeverDB (GPL-3.0)
 ## SavedVariables: BankDistroDB
 ## IconTexture: Interface\Icons\INV_Misc_Bag_10_Blue
