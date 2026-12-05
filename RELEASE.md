@@ -58,4 +58,12 @@ Take them with `/bd demo` on, so no real character names are shown (turn it off 
 ## 5. After the project exists
 
 - Done: the TOC holds `## X-Curse-Project-ID: 1854387` (project <https://www.curseforge.com/projects/1854387>). The CurseForge app uses it to match installs.
-- Optional automatic releases: `.pkgmeta` is set up for the BigWigs packager, which needs a Git repository (e.g. GitHub), a CurseForge API token and a version tag per release. Do the first upload by hand.
+## 6. Automatic releases
+
+`.github/workflows/release.yml` runs when a tag starting with `v` is pushed. It runs the tests, checks that the tag matches `## Version` in the TOC, then the BigWigs packager builds the zip (using `.pkgmeta`) and uploads it to CurseForge and to a GitHub release, with CHANGELOG.md as the notes.
+
+- One-time setup: save a CurseForge API token as the repository secret `CF_API_KEY`
+  (`gh secret set CF_API_KEY --repo ianflour/BankDistro`, then paste the token; or GitHub → Settings → Secrets and variables → Actions).
+- Release: bump the TOC version and CHANGELOG.md, commit, then `git tag v1.9.0 && git push origin v1.9.0`.
+- A tag like `v1.9.0-beta1` is uploaded as *Beta*, one containing `alpha` as *Alpha*, anything else as *Release*.
+- The packager picks the CurseForge game version from `## Interface`. If it doesn't know WoW Forever's 16001, the upload step fails: upload that version by hand and set the game version on CurseForge.

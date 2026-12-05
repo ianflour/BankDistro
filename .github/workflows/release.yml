@@ -1,0 +1,37 @@
+# Pushing a version tag runs the tests, then the BigWigs packager builds the zip and uploads it
+# to CurseForge (project ID from the TOC) and to a GitHub release.
+#   v1.9.0        -> CurseForge "Release"
+#   v1.9.0-beta1  -> CurseForge "Beta"   (a tag containing "alpha" -> "Alpha")
+# Needs the repository secret CF_API_KEY (a CurseForge API token).
+name: Release
+
+on:
+  push:
+    tags: ["v*"]
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    env:
+      CF_API_KEY: ${{ secrets.CF_API_KEY }}
+      GITHUB_OAUTH: ${{ secrets.GITHUB_TOKEN }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Tests
+        run: |
+          sudo apt-get install -y -qq luajit
+          LUA=luajit sh tests/run.sh
+
+      - name: Version in the TOC matches the tag
+        run: |
+          toc=$(sed -n 's/^## Version: *//p' BankDistro/BankDistro.toc | tr -d '\r')
+          tag=${GITHUB_REF_NAME#v}
+          case "$tag" in "$toc"|"$toc"-*) ;; *) echo "Tag $GITHUB_REF_NAME doesn't match TOC version $toc"; exit 1;; esac
+
+      - name: Package and upload
+        uses: BigWigsMods/packager@v2

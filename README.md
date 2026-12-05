@@ -110,7 +110,7 @@ tests/              offline tests with a stubbed WoW API
 - **Item classes:** generated from the ForeverDB addon (only item ID -> class / subclass, about 76 KB). After a ForeverDB update run
   `luajit tools/gen_itemclasses.lua <AddOns>/ForeverDB BankDistro/Data/ItemClasses.lua`.
 - **Release zip:** `python tools/package.py` writes `dist/BankDistro-<version>.zip`, ready for a manual CurseForge upload, plus that version's changelog notes. The version comes from the TOC and must match the top of CHANGELOG.md. Project settings, upload steps and screenshots: [RELEASE.md](RELEASE.md).
-- **Automatic releases (optional):** `.pkgmeta` is set up for the [BigWigs packager](https://github.com/BigWigsMods/packager). It needs a GitHub repository, the CurseForge project ID and an API token, and it hasn't been tried with Forever's interface number yet, so do the first upload by hand.
+- **Automatic releases:** pushing a tag such as `v1.9.0` runs `.github/workflows/release.yml`: tests, then the [BigWigs packager](https://github.com/BigWigsMods/packager) uploads to CurseForge and GitHub. Needs the `CF_API_KEY` repository secret; see [RELEASE.md](RELEASE.md).
 
 ## License and credits
 
