@@ -1,0 +1,20 @@
+# BigWigs packager config (https://github.com/BigWigsMods/packager).
+# The addon lives in the BankDistro/ subfolder; only that folder goes into the zip.
+package-as: BankDistro
+
+move-folders:
+  BankDistro/BankDistro: BankDistro
+
+ignore:
+  - tests
+  - tools
+  - dist
+  - CURSEFORGE.md
+  - TESTING.md
+  - RELEASE.md
+  - assets
+  - .luarc.json
+
+manual-changelog:
+  filename: CHANGELOG.md
+  markup-type: markdown

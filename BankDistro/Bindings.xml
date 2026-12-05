@@ -1,0 +1,5 @@
+<Bindings>
+  <Binding name="BANKDISTRO_TOGGLE" header="BANKDISTRO" category="ADDONS">
+    BankDistro_Toggle()
+  </Binding>
+</Bindings>

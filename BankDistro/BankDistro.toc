@@ -1,0 +1,34 @@
+## Interface: 16001
+## Title: |cff4fb3ffBankDistro|r
+## Notes: See every item across all your characters, give each banker a job, and move items to the right banker with one-click mail and bank helpers.
+## Author: iemon
+## Version: 1.8.0
+## Category: Inventory
+## X-License: GPL-3.0
+## X-Credits: Recipe and reagent data generated from ForeverRecipes (GPL-3.0) and CMaNGOS Classic DB (GPL-3.0); item classes from ForeverDB (GPL-3.0)
+## SavedVariables: BankDistroDB
+## IconTexture: Interface\Icons\INV_Misc_Bag_10_Blue
+## AddonCompartmentFunc: BankDistro_OnAddonCompartmentClick
+## AddonCompartmentFuncOnEnter: BankDistro_OnAddonCompartmentEnter
+## AddonCompartmentFuncOnLeave: BankDistro_OnAddonCompartmentLeave
+## OptionalDeps: Syndicator, Auctionator
+
+Core.lua
+Rules.lua
+Data\ItemClasses.lua
+Data\Reagents.lua
+Data\Recipes.lua
+Value.lua
+Professions.lua
+Space.lua
+Guild.lua
+Mail.lua
+Tooltip.lua
+UI.lua
+Viewer.lua
+Helpers.lua
+Export.lua
+Options.lua
+Minimap.lua
+Alerts.lua
+Demo.lua
