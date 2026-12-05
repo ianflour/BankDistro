@@ -26,7 +26,8 @@ At <https://authors.curseforge.com> → **Create project**:
 | Description | paste `CURSEFORGE.md` (switch the editor to Markdown) |
 | Avatar / logo | `assets/logo.png` (400 × 400; drawn by `python tools/make_logo.py`, which needs `pip install pillow numpy`) |
 | License | GNU General Public License version 3 (GPLv3) |
-| Source / issues | your repository URL, if the code is public |
+| Source | https://github.com/ianflour/BankDistro |
+| Issues | https://github.com/ianflour/BankDistro/issues |
 
 Projects are reviewed by CurseForge moderators before they're public; the first file is part of that review.
 
