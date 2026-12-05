@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.8.1
+
+- First version released automatically to CurseForge and GitHub. No in-game changes since 1.8.0.
+- The TOC now carries the CurseForge project ID, so the CurseForge app matches existing installs.
+
 ## 1.8.0
 
 - First-run welcome screen, and a **Reset all data** button (with confirmation) in Options.

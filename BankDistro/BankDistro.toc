@@ -2,7 +2,7 @@
 ## Title: |cff4fb3ffBankDistro|r
 ## Notes: See every item across all your characters, give each banker a job, and move items to the right banker with one-click mail and bank helpers.
 ## Author: iemon
-## Version: 1.8.0
+## Version: 1.8.1
 ## Category: Inventory
 ## X-License: GPL-3.0
 ## X-Curse-Project-ID: 1854387
