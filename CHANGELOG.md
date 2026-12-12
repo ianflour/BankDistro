@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.9.0
+
+- **Tidier tooltips with Syndicator:** the item's home now joins Syndicator's *Inventory / Total* line, and each character holding copies that should be mailed home gets an orange **→ home** on its own Syndicator line. The separate *BankDistro* and *Should go to* lines are gone when Syndicator shows its block (they stay when Syndicator isn't installed or can't fit a character in).
+- If Syndicator is set to show its tooltip lines only while Shift is held, BankDistro's home lines wait for Shift too.
+
 ## 1.8.1
 
 - First version released automatically to CurseForge and GitHub. No in-game changes since 1.8.0.

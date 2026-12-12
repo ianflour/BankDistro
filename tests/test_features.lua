@@ -235,4 +235,53 @@ assert(classes[2447] == nil and ns.ItemCategory(2447) == "7:9", "client doesn't 
 ForeverDB = { item = { [999999] = { "Brand New Thing", 2, 1, 1, 7, 12 } } }
 assert(select(2, ns.ItemCategory(999999)) == "7" and ns.ItemCategory(999999) == "7:12", "a loaded ForeverDB fills in newer items")
 ForeverDB = nil
+-- merged into Syndicator's tooltip block
+do
+  local function fs(text) return { text = text, GetText = function(self) return self.text end,
+    SetText = function(self, t) self.text = t end, IsShown = function() return true end } end
+  ns.SetItemHome(2770, "Anna Banker-PvE"); ns.Changed()
+  local agg = ns.Aggregate()[2770]
+  local home = ns.GetHome(2770)
+  local holders = {}
+  for key in pairs(agg.counts) do holders[#holders + 1] = key end
+  table.sort(holders)
+  local rows = { { "Light Leather", "" }, { "Inventory", "Total: 9" } }
+  for _, key in ipairs(holders) do
+    rows[#rows + 1] = { "  |T123:0|t |cffc69b6d" .. ns.db.chars[key].name .. "|r", "Bags: 3" }
+  end
+  for i, r in ipairs(rows) do _G["SynTipTextLeft" .. i], _G["SynTipTextRight" .. i] = fs(r[1]), fs(r[2]) end
+  local tip = { lines = {}, shown = 0, GetName = function() return "SynTip" end,
+    NumLines = function() return #rows end, Show = function(self) self.shown = self.shown + 1 end }
+  function tip:AddLine(a) self.lines[#self.lines+1] = a end
+  function tip:AddDoubleLine(a, b) self.lines[#self.lines+1] = a .. " | " .. b end
+  Syndicator = { Locales = { INVENTORY = "Inventory" } }
+  SYNDICATOR_CONFIG = { show_inventory_tooltips = true }
+  ns.AddTooltipLines(tip, 2770)
+  local header = SynTipTextRight2:GetText()
+  assert(header:find("Home: ", 1, true) and header:find("Total: 9", 1, true), "home merged into Inventory line: " .. header)
+  for _, l in ipairs(tip.lines) do
+    assert(not l:find("BankDistro", 1, true), "no separate BankDistro header: " .. l)
+    assert(not l:find("Should go to", 1, true), "no separate should-go line: " .. l)
+  end
+  local marked = 0
+  for i = 3, #rows do if _G["SynTipTextRight" .. i]:GetText():find("home", 1, true) then marked = marked + 1 end end
+  local expected = 0
+  for _, key in ipairs(holders) do
+    if key ~= home and not ns.db.chars[key].ignoreSource then expected = expected + 1 end
+  end
+  io.write("syndicator merge: ", header, " / marked ", marked, " of ", #holders, "\n")
+  assert(marked == expected and marked > 0, "each holder outside home marked")
+  assert(tip.shown == 1, "tooltip re-fitted")
+  -- shift-only Syndicator without Shift: the home waits too
+  SYNDICATOR_CONFIG.show_tooltips_on_shift = true
+  IsShiftKeyDown = function() return false end
+  local plain = { lines = {} }
+  function plain:AddLine(a) self.lines[#self.lines+1] = a end
+  function plain:AddDoubleLine(a, b) self.lines[#self.lines+1] = a .. " | " .. b end
+  ns.AddTooltipLines(plain, 2770)
+  for _, l in ipairs(plain.lines) do
+    assert(not l:find("Home:", 1, true) and not l:find("Should go to", 1, true), "home waits for Shift: " .. l)
+  end
+  Syndicator, SYNDICATOR_CONFIG, IsShiftKeyDown = nil, nil, nil
+end
 io.write(table.concat(printed, "\n"), "\nFEATURES OK\n")

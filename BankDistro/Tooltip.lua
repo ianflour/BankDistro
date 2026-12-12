@@ -19,17 +19,89 @@ local function SyndicatorShowsCounts()
   return _G.Syndicator ~= nil and type(cfg) == "table" and cfg.show_inventory_tooltips ~= false
 end
 
+-- Syndicator set to show its block only while Shift is held, and Shift isn't held:
+-- the home lines then wait for Shift too.
+local function SyndicatorWaitsForShift()
+  local cfg = _G.SYNDICATOR_CONFIG
+  return SyndicatorShowsCounts() and cfg.show_tooltips_on_shift == true and not (IsShiftKeyDown and IsShiftKeyDown())
+end
+
 -- Characters holding an item outside its home that could actually send it (not soulbound)
-local function MovableElsewhere(agg, home)
-  if not agg or not home then return false end
+local function MovableKeys(agg, home)
+  local keys = {}
+  if not agg or not home then return keys end
   for key, cc in pairs(agg.counts) do
     local c = ns.db.chars[key]
     if key ~= home and c and not c.ignoreSource
       and ((cc.bags > 0 and not ns.IsBound(c, agg.id, "bags")) or (cc.bank > 0 and not ns.IsBound(c, agg.id, "bank"))) then
-      return true
+      keys[#keys + 1] = key
     end
   end
-  return false
+  return keys
+end
+
+local function Plain(text)
+  return (text:gsub("|T.-|t", ""):gsub("|c%x%x%x%x%x%x%x%x", ""):gsub("|r", ""):gsub("^%s+", ""):gsub("%s+$", ""))
+end
+
+-- Syndicator's block in this tooltip: its "Inventory  Total: N" line and its character lines.
+-- Returns nil when it isn't there.
+local function SyndicatorBlock(tooltip)
+  local locales = _G.Syndicator and _G.Syndicator.Locales
+  if not (SyndicatorShowsCounts() and locales and locales.INVENTORY and tooltip.GetName and tooltip.NumLines) then return nil end
+  local name = tooltip:GetName()
+  if not name then return nil end
+  local function Line(i)
+    local left, right = _G[name .. "TextLeft" .. i], _G[name .. "TextRight" .. i]
+    local text = left and left:GetText()
+    if issecretvalue and text and issecretvalue(text) then return nil end
+    return text, right
+  end
+  local header
+  for i = tooltip:NumLines(), 1, -1 do
+    local text, right = Line(i)
+    if text == locales.INVENTORY and right and right:IsShown() then header = i; break end
+  end
+  if not header then return nil end
+  local chars = {}
+  local function Take(i)
+    local text, right = Line(i)
+    if not (text and text:sub(1, 2) == "  " and right) then return false end
+    chars[#chars + 1] = { name = Plain(text), right = right }
+    return true
+  end
+  local i = header + 1
+  while i <= tooltip:NumLines() and Take(i) do i = i + 1 end
+  i = header - 1
+  while i >= 1 and Take(i) do i = i - 1 end
+  return { header = select(2, Line(header)), chars = chars }
+end
+ns.SyndicatorBlock = SyndicatorBlock
+
+-- Puts the home and the "send it home" marks into Syndicator's block. Returns the
+-- characters it couldn't find a line for.
+local function MergeIntoSyndicator(block, id, home, movable)
+  local right = home and ("Home: " .. CharName(home)) or (ns.IsExcluded(id) and "|cff808080not distributed|r") or nil
+  if right then
+    block.header:SetText(right .. "  |cff808080·|r  " .. (block.header:GetText() or ""))
+  end
+  local missed = {}
+  for _, key in ipairs(movable) do
+    local c = ns.db.chars[key]
+    local hit
+    for _, line in ipairs(block.chars) do
+      if c and (line.name == c.name or line.name == key or line.name:sub(1, #c.name + 1) == c.name .. "-") then
+        hit = line
+        break
+      end
+    end
+    if hit then
+      hit.right:SetText((hit.right:GetText() or "") .. "  |cffff9933→ home|r")
+    else
+      missed[#missed + 1] = key
+    end
+  end
+  return missed
 end
 
 function ns.AddTooltipLines(tooltip, id)
@@ -41,9 +113,19 @@ function ns.AddTooltipLines(tooltip, id)
   local madeBy = ns.RecipesForProduct and ns.RecipesForProduct(id)
   if not home and not uses and not teaches and not madeBy and (not agg or SyndicatorShowsCounts()) then return end
 
-  -- one header line: addon name + home
-  local right = home and ("Home: " .. CharName(home)) or (ns.IsExcluded(id) and "|cff808080not distributed|r") or "|cff808080no home|r"
-  tooltip:AddDoubleLine("|cff4fb3ffBankDistro|r", right, 1, 1, 1, 0.25, 1, 0.25)
+  local movable = MovableKeys(agg, home)
+  local block = SyndicatorBlock(tooltip)
+  local waiting = not block and SyndicatorWaitsForShift()
+  local resized = false
+  if block then
+    -- home and "send it home" go into Syndicator's own lines
+    movable = MergeIntoSyndicator(block, id, home, movable)
+    resized = true
+  elseif not waiting then
+    -- one header line: addon name + home
+    local right = home and ("Home: " .. CharName(home)) or (ns.IsExcluded(id) and "|cff808080not distributed|r") or "|cff808080no home|r"
+    tooltip:AddDoubleLine("|cff4fb3ffBankDistro|r", right, 1, 1, 1, 0.25, 1, 0.25)
+  end
 
   -- counts per character, only when Syndicator isn't showing them already
   if agg and not SyndicatorShowsCounts() then
@@ -60,7 +142,7 @@ function ns.AddTooltipLines(tooltip, id)
     end
   end
 
-  if MovableElsewhere(agg, home) then
+  if #movable > 0 and not waiting then
     tooltip:AddLine("Should go to " .. CharName(home) .. " (see Plan)", 1, 0.6, 0.2)
   end
 
@@ -89,6 +171,9 @@ function ns.AddTooltipLines(tooltip, id)
     end
     if #crafters > 0 then tooltip:AddLine("|cffffd100Crafted by:|r " .. table.concat(crafters, ", "), 1, 1, 1, true) end
   end
+
+  -- changed text in lines already shown: let the tooltip fit it
+  if resized and tooltip.Show then tooltip:Show() end
 end
 
 -- Lines for a recipe item: what it teaches and which of your characters know it / can learn it
@@ -118,6 +203,13 @@ local function OnTooltipItem(tooltip, data)
   ns.AddTooltipLines(tooltip, id)
 end
 
+-- Registered at login, after Syndicator (which registers when it loads), so its lines
+-- are already in the tooltip when these run and the home can go into them.
 if TooltipDataProcessor and TooltipDataProcessor.AddTooltipPostCall and Enum.TooltipDataType then
-  TooltipDataProcessor.AddTooltipPostCall(Enum.TooltipDataType.Item, OnTooltipItem)
+  local login = CreateFrame("Frame")
+  login:RegisterEvent("PLAYER_LOGIN")
+  login:SetScript("OnEvent", function(self)
+    self:UnregisterAllEvents()
+    TooltipDataProcessor.AddTooltipPostCall(Enum.TooltipDataType.Item, OnTooltipItem)
+  end)
 end
