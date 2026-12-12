@@ -78,13 +78,9 @@ local function SyndicatorBlock(tooltip)
 end
 ns.SyndicatorBlock = SyndicatorBlock
 
--- Puts the home and the "send it home" marks into Syndicator's block. Returns the
--- characters it couldn't find a line for.
-local function MergeIntoSyndicator(block, id, home, movable)
-  local right = home and ("Home: " .. CharName(home)) or (ns.IsExcluded(id) and "|cff808080not distributed|r") or nil
-  if right then
-    block.header:SetText(right .. "  |cff808080·|r  " .. (block.header:GetText() or ""))
-  end
+-- Puts the "send it home" marks into Syndicator's block. Returns the characters it
+-- couldn't find a line for.
+local function MergeIntoSyndicator(block, movable)
   local missed = {}
   for _, key in ipairs(movable) do
     local c = ns.db.chars[key]
@@ -118,13 +114,13 @@ function ns.AddTooltipLines(tooltip, id)
   local waiting = not block and SyndicatorWaitsForShift()
   local resized = false
   if block then
-    -- home and "send it home" go into Syndicator's own lines
-    movable = MergeIntoSyndicator(block, id, home, movable)
-    resized = true
-  elseif not waiting then
-    -- one header line: addon name + home
-    local right = home and ("Home: " .. CharName(home)) or (ns.IsExcluded(id) and "|cff808080not distributed|r") or "|cff808080no home|r"
-    tooltip:AddDoubleLine("|cff4fb3ffBankDistro|r", right, 1, 1, 1, 0.25, 1, 0.25)
+    -- "send it home" goes into Syndicator's own lines
+    local before = #movable
+    movable = MergeIntoSyndicator(block, movable)
+    resized = #movable < before
+  elseif agg and not SyndicatorShowsCounts() then
+    -- a title over BankDistro's own counts per character
+    tooltip:AddLine("|cff4fb3ffBankDistro|r", 1, 1, 1)
   end
 
   -- counts per character, only when Syndicator isn't showing them already

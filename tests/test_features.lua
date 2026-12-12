@@ -258,7 +258,7 @@ do
   SYNDICATOR_CONFIG = { show_inventory_tooltips = true }
   ns.AddTooltipLines(tip, 2770)
   local header = SynTipTextRight2:GetText()
-  assert(header:find("Home: ", 1, true) and header:find("Total: 9", 1, true), "home merged into Inventory line: " .. header)
+  assert(header == "Total: 9", "Inventory line left as Syndicator wrote it: " .. header)
   for _, l in ipairs(tip.lines) do
     assert(not l:find("BankDistro", 1, true), "no separate BankDistro header: " .. l)
     assert(not l:find("Should go to", 1, true), "no separate should-go line: " .. l)
@@ -280,7 +280,7 @@ do
   function plain:AddDoubleLine(a, b) self.lines[#self.lines+1] = a .. " | " .. b end
   ns.AddTooltipLines(plain, 2770)
   for _, l in ipairs(plain.lines) do
-    assert(not l:find("Home:", 1, true) and not l:find("Should go to", 1, true), "home waits for Shift: " .. l)
+    assert(not l:find("Home:", 1, true) and not l:find("Should go to", 1, true), "no home lines: " .. l)
   end
   Syndicator, SYNDICATOR_CONFIG, IsShiftKeyDown = nil, nil, nil
 end

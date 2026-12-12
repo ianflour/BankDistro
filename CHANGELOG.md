@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.9.1
+
+- Tooltips no longer show the item's home (or "no home" / "not distributed"); the window still does. Characters holding copies that belong elsewhere keep their **→ home** mark in Syndicator's lines.
+
 ## 1.9.0
 
 - **Tidier tooltips with Syndicator:** the item's home now joins Syndicator's *Inventory / Total* line, and each character holding copies that should be mailed home gets an orange **→ home** on its own Syndicator line. The separate *BankDistro* and *Should go to* lines are gone when Syndicator shows its block (they stay when Syndicator isn't installed or can't fit a character in).
