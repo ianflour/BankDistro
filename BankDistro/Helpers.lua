@@ -43,7 +43,8 @@ local function FreeAttachmentSlots()
   return free
 end
 
-local function AttachFor(key)
+-- onlyID: attach just that item's stacks (clicking an item row); nil: everything for key
+local function AttachFor(key, onlyID)
   if InCombatLockdown() then return end
   local c = ns.db.chars[key]
   if not c then return end
@@ -63,7 +64,10 @@ local function AttachFor(key)
     SendMailSubjectEditBox:SetText("BankDistro")
   end
 
-  local stacks = ns.OutgoingSlots(ns.PLAYER_BAGS)[key] or {}
+  local stacks = {}
+  for _, s in ipairs(ns.OutgoingSlots(ns.PLAYER_BAGS)[key] or {}) do
+    if not onlyID or s.id == onlyID then stacks[#stacks + 1] = s end
+  end
   table.sort(stacks, function(a, b) if a.id ~= b.id then return a.id < b.id end return a.count > b.count end)
   local n = 0
   for _, s in ipairs(stacks) do
@@ -255,10 +259,15 @@ local function InitMailRow(row, data)
       if self.data.kind == "item" then
         GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
         GameTooltip:SetItemByID(self.data.id)
+        GameTooltip:AddLine("Click: attach this item for " .. (ns.db.chars[self.data.key] and ns.MailName(ns.db.chars[self.data.key]) or self.data.key) .. ".", 0.25, 1, 0.25, true)
         GameTooltip:Show()
       end
     end)
     row:SetScript("OnLeave", GameTooltip_Hide)
+    row:SetScript("OnClick", function(self)
+      if self.data.kind == "item" then AttachFor(self.data.key, self.data.id) end
+    end)
+    row:SetHighlightTexture("Interface\\QuestFrame\\UI-QuestTitleHighlight", "ADD")
   end
   row.data = data
   row.label:ClearAllPoints()
@@ -316,7 +325,7 @@ local function RefreshMail()
       byItem[s.id] = byItem[s.id] + s.count
     end
     table.sort(order, function(a, b) return (ns.ItemName(a)) < (ns.ItemName(b)) end)
-    for _, id in ipairs(order) do rows[#rows + 1] = { kind = "item", id = id, count = byItem[id] } end
+    for _, id in ipairs(order) do rows[#rows + 1] = { kind = "item", id = id, count = byItem[id], key = key } end
   end
   mail.list:SetDataProvider(CreateDataProvider(rows), ScrollBoxConstants.RetainScrollPosition)
 
@@ -570,9 +579,19 @@ local function CreateMail()
   end)
 end
 
+local hookedMailFrame
 ns.On("MAIL_OPEN", function()
   if not ns.db.ui.mailPanel or not MailFrame then return end
   if not mail then CreateMail() end
+  -- Close with the mailbox even when the game doesn't send MAIL_CLOSED (walking away, Escape)
+  if not hookedMailFrame then
+    hookedMailFrame = true
+    MailFrame:HookScript("OnHide", function()
+      if chain then StopChain("Stopped: mailbox closed.") end
+      if collect then StopCollect() end
+      if mail then mail:Hide() end
+    end)
+  end
   mail:ClearAllPoints()
   mail:SetPoint("TOPLEFT", MailFrame, "TOPRIGHT", 4, 0)
   mail.status:SetText("")

@@ -209,4 +209,17 @@ assert(ns.CanReturnLetter({ from = "Auction House" }) == false, "system mail")
 ns.me.ignoreSource = true; assert(#ns.BuildPlan() == 2, "ignore source")
 ns.DeleteChar("Orebank-Forever"); assert(ns.db.rules.cat["7:7"] == nil, "delete cleans rules")
 assert(ns.db.version == 2, "fresh install is marked migrated, the 1.0 clean-up never runs")
+-- An item neither the client files nor ForeverDB know gets its class from the server's item data.
+do
+  local saved, asked = C_Item.GetItemInfo, {}
+  C_Item.RequestLoadItemDataByID = function(id) asked[id] = true end
+  C_Item.GetItemInfo = function() return nil end
+  assert(ns.ItemClass(999001) == nil and asked[999001] and ns.classPending[999001], "unknown item: asks the server")
+  C_Item.GetItemInfo = function(id)
+    if id == 999001 then return "New Thing", nil, 2, 1, 1, "Trade Goods", "Herb", 20, "", 134400, 5, 7, 9 end
+  end
+  local c, s = ns.ItemClass(999001)
+  assert(c == 7 and s == 9, "class from the server's item data")
+  C_Item.GetItemInfo = saved
+end
 print("ALL OK")

@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.10.0
+
+- **More items get a category:** the item class list now comes from ForeverDB 2026-12-14 and reads every part of it (it used to stop after the fourth file) (about 630 more items). Items neither the game files nor ForeverDB know take their class from the item data the server sends, so they show up under Homes and in the plan once the game has loaded them.
+- **Mailbox helper closes with the mailbox**, also when you walk away or press Escape; a running Send all or Collect stops.
+- **Click an item** in the mailbox helper to attach just that item's stacks for that character.
+
 ## 1.9.1
 
 - Tooltips no longer show the item's home (or "no home" / "not distributed"); the window still does. Characters holding copies that belong elsewhere keep their **→ home** mark in Syndicator's lines.

@@ -11,10 +11,15 @@ local dir, out = arg[1], arg[2]
 assert(dir and out, "usage: gen_itemclasses.lua <ForeverDB folder> <out file>")
 
 ForeverDB = nil
-for _, f in ipairs({ "ForeverDB.lua", "ForeverDB_2.lua", "ForeverDB_3.lua", "ForeverDB_4.lua" }) do
+-- ForeverDB.lua, then ForeverDB_2.lua, _3 ... for as many parts as the installed ForeverDB has.
+local files = { "ForeverDB.lua" }
+for i = 2, 99 do files[#files + 1] = ("ForeverDB_%d.lua"):format(i) end
+local loaded = 0
+for _, f in ipairs(files) do
   local chunk = loadfile(dir .. "/" .. f)
-  if chunk then chunk() end
+  if chunk then chunk(); loaded = loaded + 1 end
 end
+print(("read %d ForeverDB files"):format(loaded))
 local D = assert(ForeverDB and ForeverDB.item, "ForeverDB.item not found in " .. dir)
 local meta = ForeverDB.meta or {}
 

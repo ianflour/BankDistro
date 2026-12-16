@@ -291,11 +291,18 @@ function ns.ForeverDBItemClass(id)
   if type(live) == "table" and type(live[5]) == "number" then return live[5], live[6] or 0 end
 end
 
--- Returns classID, subclassID or nil
+ns.classPending = {} -- items waiting for the server's data to learn their class
+-- Returns classID, subclassID or nil. The client's files first, then ForeverDB's data, then the
+-- item data the server sends (new Forever items are often in neither until then): asked for once,
+-- ITEM_DATA_LOAD_RESULT redraws when it arrives.
 function ns.ItemClass(id)
   local _, _, _, _, _, classID, subID = C_Item.GetItemInfoInstant(id)
   if classID then return classID, subID end
-  return ns.ForeverDBItemClass(id)
+  classID, subID = ns.ForeverDBItemClass(id)
+  if classID then return classID, subID end
+  local name, _, _, _, _, _, _, _, _, _, _, infoClass, infoSub = C_Item.GetItemInfo(id)
+  if name and type(infoClass) == "number" then return infoClass, infoSub end
+  if not name then ns.classPending[id] = true; ns.RequestItem(id) end
 end
 
 -- Item IDs never change class, so the class check is cached per ID
@@ -1327,7 +1334,8 @@ function handlers.ITEM_DATA_LOAD_RESULT(id, ok)
   if ok and requested[id] then
     requested[id] = nil
     ns.ItemName(id)
-    ns.Redraw()
+    -- An item that had no class until now: categories, homes and the plan change.
+    if ns.classPending[id] then ns.classPending[id] = nil; ns.Changed() else ns.Redraw() end
   end
 end
 
