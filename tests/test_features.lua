@@ -284,4 +284,25 @@ do
   end
   Syndicator, SYNDICATOR_CONFIG, IsShiftKeyDown = nil, nil, nil
 end
+-- Values: Auctionator's price; without one, or for a bound copy, vendor or disenchant value.
+do
+  local api = Auctionator.API.v1
+  local ah, vendor, de = api.GetAuctionPriceByItemID, api.GetVendorPriceByItemID, api.GetDisenchantPriceByItemID
+  local info = C_Item.GetItemInfo
+  C_Item.GetItemInfo = function() return nil end
+  api.GetAuctionPriceByItemID = function(_, id) return ({ [100] = 500 })[id] end
+  api.GetVendorPriceByItemID = function(_, id) return ({ [100] = 40, [200] = 40, [300] = 90 })[id] end
+  api.GetDisenchantPriceByItemID = function(_, id) return ({ [100] = 120, [200] = 120 })[id] end
+  assert(ns.UnitValue(100) == 500, "auction price first")
+  assert(ns.UnitValue(100, true) == 120, "bound: disenchant beats vendor")
+  assert(ns.UnitValue(200) == 120, "no auction price: disenchant value")
+  assert(ns.UnitValue(300) == 90, "no auction or disenchant price: vendor")
+  assert(ns.Value(100, 3, 1) == 500 * 2 + 120, "bound copies valued apart: " .. ns.Value(100, 3, 1))
+  ns.db.chars["Val-PvE"] = { name = "Val", realm = "PvE", faction = "Horde", bags = { [100] = 2 }, bank = { [200] = 1 }, mail = {},
+    boundBags = { [100] = true }, boundBank = {} }
+  assert(ns.CharValue("Val-PvE") == 2 * 120 + 120, "bound items count at their non-auction value: " .. ns.CharValue("Val-PvE"))
+  ns.db.chars["Val-PvE"] = nil
+  api.GetAuctionPriceByItemID, api.GetVendorPriceByItemID, api.GetDisenchantPriceByItemID = ah, vendor, de
+  C_Item.GetItemInfo = info
+end
 io.write(table.concat(printed, "\n"), "\nFEATURES OK\n")

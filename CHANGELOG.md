@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.11.0
+
+- **Most valuable category:** the status line under the item list names the category whose items are worth the most, and the category menu shows each category's value, the top one in gold.
+- **Values:** Auctionator's auction price first. Items with no auction price, and soulbound items that can't go on the auction house, count at their vendor price or disenchant value, whichever is more. Soulbound items used to count as nothing in a character's worth.
+
 ## 1.10.0
 
 - **More items get a category:** the item class list now comes from ForeverDB 2026-12-14 and reads every part of it (it used to stop after the fourth file) (about 630 more items). Items neither the game files nor ForeverDB know take their class from the item data the server sends, so they show up under Homes and in the plan once the game has loaded them.

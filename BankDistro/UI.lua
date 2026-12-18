@@ -165,15 +165,16 @@ function UI.DiscoverCategories()
     local key, _, classID, subID = ns.ItemCategory(id)
     if key then
       local c = cats[key]
-      if not c then c = { key = key, classID = classID, subID = subID, items = 0, total = 0 }; cats[key] = c end
+      if not c then c = { key = key, classID = classID, subID = subID, items = 0, total = 0, value = 0 }; cats[key] = c end
       c.items = c.items + 1
       c.total = c.total + it.total
+      c.value = c.value + ns.Value(id, it.total, it.bound)
     end
   end
   for key in pairs(ns.db.rules.cat) do
     if not cats[key] then
       local _, _, cid, sid = ns.CategoryName(key)
-      cats[key] = { key = key, classID = cid or 99, subID = sid, items = 0, total = 0 }
+      cats[key] = { key = key, classID = cid or 99, subID = sid, items = 0, total = 0, value = 0 }
     end
   end
   local list = {}
@@ -189,6 +190,27 @@ function UI.DiscoverCategories()
   return list
 end
 
+-- Gold value per category, and of each item class ("All <class>"), cached until the data
+-- changes: { byKey = { [key] = value }, top = the category worth the most }.
+function UI.CategoryValues()
+  return ns.Memo("categoryValues", function()
+    local byKey, top = {}, nil
+    for _, c in ipairs(UI.DiscoverCategories()) do
+      byKey[c.key] = (byKey[c.key] or 0) + c.value
+      if c.parent then
+        local classKey = tostring(c.classID)
+        byKey[classKey] = (byKey[classKey] or 0) + c.value
+      end
+      if c.value > 0 and (not top or c.value > top.value) then top = c end
+    end
+    return { byKey = byKey, top = top or false }
+  end)
+end
+
+local function WithValue(label, value, isTop)
+  if not value or value <= 0 then return label end
+  return ("%s  |cff%s%s|r"):format(label, isTop and "ffd700" or "9d9d9d", ns.ShortMoney(value):gsub("|c%x%x%x%x%x%x%x%x", ""):gsub("|r", ""))
+end
 ---------------------------------------------------------------------------
 -- Overview tab: item × character matrix
 ---------------------------------------------------------------------------
@@ -356,15 +378,18 @@ local function BuildOverview(p)
     root:CreateRadio("Has a home", IsSel, SetSel, "HOMED")
     root:CreateRadio("No home yet", IsSel, SetSel, "UNHOMED")
     local lastClass
+    local values = UI.CategoryValues()
+    local topKey = values.top and values.top.key
     for _, cat in ipairs(UI.DiscoverCategories()) do
       if cat.classID ~= lastClass then
         lastClass = cat.classID
         root:CreateDivider()
         if cat.parent then
-          root:CreateRadio("All " .. cat.parent, IsSel, SetSel, tostring(cat.classID))
+          root:CreateRadio(WithValue("All " .. cat.parent, values.byKey[tostring(cat.classID)]), IsSel, SetSel, tostring(cat.classID))
         end
       end
-      root:CreateRadio(cat.parent and ("   " .. cat.label) or cat.label, IsSel, SetSel, cat.key)
+      local label = cat.parent and ("   " .. cat.label) or cat.label
+      root:CreateRadio(WithValue(label, values.byKey[cat.key], cat.key == topKey), IsSel, SetSel, cat.key)
     end
     local byProf = root:CreateButton("Used by profession")
     for _, pr in ipairs(ns.ReagentProfessions()) do
@@ -531,7 +556,7 @@ local function RefreshOverview(p)
     if ok and state.misplaced then ok = ns.IsMisplaced(it) end
     if ok then
       it.name, it.quality, it.home = name, quality, ns.GetHome(id)
-      it.value = ns.Value(id, it.total)
+      it.value = ns.Value(id, it.total, it.bound)
       rows[#rows + 1] = it
     end
   end
@@ -546,8 +571,10 @@ local function RefreshOverview(p)
 
   p.empty:SetShown(#rows == 0)
   p.empty:SetText(state.misplaced and "Nothing is misplaced. Every item with a home is already there." or "No items match.")
-  f.status:SetText(("%d items · %s  ·  |cff40ff40green|r = home   |cffffa040orange|r = should move   |cff9fc7ffblue|r = in mailbox   |cffffa040!|r = bank not checked lately%s"):format(
-    #rows, ns.ShortMoney(worth), ns.HasPrices() and "" or "   (install Auctionator for AH values)"))
+  local top = UI.CategoryValues().top
+  local topText = top and ("  ·  most value: |cffffd700%s|r %s"):format(top.parent and (top.parent .. ": " .. top.label) or top.label, ns.ShortMoney(top.value)) or ""
+  f.status:SetText(("%d items · %s%s  ·  |cff40ff40green|r = home   |cffffa040orange|r = should move   |cff9fc7ffblue|r = in mailbox   |cffffa040!|r = bank not checked lately%s"):format(
+    #rows, ns.ShortMoney(worth), topText, ns.HasPrices() and "" or "   (install Auctionator for AH values)"))
 end
 
 ---------------------------------------------------------------------------
@@ -2136,7 +2163,7 @@ local function RefreshItems(p)
   for id, it in pairs(ns.Aggregate(filter)) do
     local name, quality = ns.ItemName(id)
     if q == "" or name:lower():find(q, 1, true) then
-      local v = ns.Value(id, it.total)
+      local v = ns.Value(id, it.total, it.bound)
       local entry = { id = id, name = name, quality = quality, total = it.total, misplaced = ns.IsMisplaced(it), noProf = ns.HomeLacksProfession(id) }
       local spell = ns.RecipeForItem(id)
       if spell then

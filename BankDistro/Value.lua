@@ -1,4 +1,4 @@
--- BankDistro: item values (Auctionator prices, vendor prices)
+-- BankDistro: item values (Auctionator prices; vendor or disenchant value without one)
 local ADDON, ns = ...
 
 local CALLER = "BankDistro"
@@ -32,13 +32,29 @@ function ns.VendorPrice(id)
   return Call("GetVendorPriceByItemID", id)
 end
 
--- Best known value of one item: auction price, else vendor price.
-function ns.UnitValue(id)
-  return ns.AHPrice(id) or ns.VendorPrice(id) or 0
+-- What an item fetches without the auction house: its vendor price or, for gear, what it
+-- disenchants into (Auctionator's disenchant price), whichever is more.
+function ns.NoAHValue(id)
+  return math.max(ns.VendorPrice(id) or 0, ns.DisenchantPrice(id) or 0)
 end
 
-function ns.Value(id, count)
-  return ns.UnitValue(id) * (count or 1)
+-- Value of one item: Auctionator's auction price; with no auction price, or for a bound copy
+-- that can't go on the auction house, the vendor or disenchant value.
+function ns.UnitValue(id, bound)
+  if not bound then
+    local ah = ns.AHPrice(id)
+    if ah then return ah end
+  end
+  return ns.NoAHValue(id)
+end
+
+-- Value of count items, bound of them soulbound.
+function ns.Value(id, count, bound)
+  count = count or 1
+  bound = math.min(bound or 0, count)
+  local value = ns.UnitValue(id) * (count - bound)
+  if bound > 0 then value = value + ns.UnitValue(id, true) * bound end
+  return value
 end
 
 -- True when selling this stack to a vendor right here is worth as much as mailing it
@@ -71,7 +87,7 @@ function ns.CharValue(key)
   if not c then return 0 end
   for _, b in ipairs(ns.BUCKETS) do
     for id, n in pairs(c[b] or {}) do
-      if not ns.IsBound(c, id, b) then total = total + ns.Value(id, n) end
+      total = total + ns.Value(id, n, ns.IsBound(c, id, b) and n or 0)
     end
   end
   return total

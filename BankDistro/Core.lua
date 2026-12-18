@@ -886,7 +886,8 @@ function ns.IsBound(c, id, bucket)
   return false
 end
 
--- Returns { [itemID] = { id, total, counts = { [charKey] = {bags, bank, mail, total} } } }
+-- Returns { [itemID] = { id, total, bound, counts = { [charKey] = {bags, bank, mail, total} } } }
+-- bound: how many of total are soulbound (they can't go on the auction house).
 local function BuildAggregate(charFilter)
   local agg = {}
   for key, c in pairs(ns.db.chars) do
@@ -901,6 +902,7 @@ local function BuildAggregate(charFilter)
             cc[b] = cc[b] + n
             cc.total = cc.total + n
             it.total = it.total + n
+            if ns.IsBound(c, id, b) then it.bound = (it.bound or 0) + n end
           end
         end
       end
