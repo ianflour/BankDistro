@@ -118,8 +118,9 @@ function ns.AddTooltipLines(tooltip, id)
     local before = #movable
     movable = MergeIntoSyndicator(block, movable)
     resized = #movable < before
-  elseif agg and not SyndicatorShowsCounts() then
-    -- a title over BankDistro's own counts per character
+  elseif (agg and not SyndicatorShowsCounts()) or ((uses or teaches or madeBy) and not waiting) then
+    -- a title over BankDistro's own lines when they don't follow Syndicator's block (no character
+    -- holds the item, or Syndicator shows none): otherwise they read as part of another addon's section
     tooltip:AddLine("|cff4fb3ffBankDistro|r", 1, 1, 1)
   end
 

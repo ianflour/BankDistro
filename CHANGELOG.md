@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.11.1
+
+- **Tooltip title:** BankDistro's lines (Used by, Crafted by, Teaches) get a "BankDistro" title when they don't follow Syndicator's inventory block, as on an item none of your characters holds. Before, they ran on under the previous addon's lines and looked like part of them.
+
 ## 1.11.0
 
 - **Most valuable category:** the status line under the item list names the category whose items are worth the most, and the category menu shows each category's value, the top one in gold.
