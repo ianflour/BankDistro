@@ -12,6 +12,7 @@ ignore:
   - CURSEFORGE.md
   - TESTING.md
   - RELEASE.md
+  - CLAUDE.md
   - assets
   - .luarc.json
 
