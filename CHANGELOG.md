@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.11.2
+
+- **Professions from the skill list again:** WoW Forever replaced the old skill-list functions with `C_SkillInfo`, so professions were only read through the profession API. BankDistro now reads the new skill list too (by skill ID, so also on non-English clients).
+- **Recipe data** regenerated from ForeverRecipes 2.15.7 (2201 recipes, 2 new): corrected skill levels for many Blacksmithing and Leatherworking recipes, reagent counts and recipe items.
+- **Item classes** from ForeverDB 2026-12-27 (32,100 items).
+
 ## 1.11.1
 
 - **Tooltip title:** BankDistro's lines (Used by, Crafted by, Teaches) get a "BankDistro" title when they don't follow Syndicator's inventory block, as on an item none of your characters holds. Before, they ran on under the previous addon's lines and looked like part of them.

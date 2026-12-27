@@ -63,7 +63,17 @@ function ns.ScanProfessions()
       end
     end
   end
-  if GetNumSkillLines and GetSkillLineInfo then
+  local SI = C_SkillInfo
+  if SI and SI.GetNumSkillLines and SI.GetSkillLineInfo then
+    -- WoW Forever: the skill list moved to C_SkillInfo (the old globals are gone)
+    for i = 1, SI.GetNumSkillLines() or 0 do
+      local info = SI.GetSkillLineInfo(i)
+      if info and not info.isHeader then
+        local id = (info.skillID and SKILL[info.skillID]) and info.skillID or BY_NAME[info.name]
+        if id and not profs[id] then profs[id] = info.rank or 0 end
+      end
+    end
+  elseif GetNumSkillLines and GetSkillLineInfo then
     for i = 1, GetNumSkillLines() do
       local name, isHeader, _, rank = GetSkillLineInfo(i)
       local id = not isHeader and BY_NAME[name]
