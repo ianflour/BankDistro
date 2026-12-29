@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.11.3
+
+- **Data:** refreshed from WoW Forever client build 1.60.1.71619 and ForeverDB 2026-12-28.
+
 ## 1.11.2
 
 - **Professions from the skill list again:** WoW Forever replaced the old skill-list functions with `C_SkillInfo`, so professions were only read through the profession API. BankDistro now reads the new skill list too (by skill ID, so also on non-English clients).
