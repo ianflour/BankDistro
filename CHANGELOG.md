@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.11.4
+
+- **Data:** refreshed from WoW Forever client build 1.60.1.71619 and ForeverDB 2026-12-29.
+
 ## 1.11.3
 
 - **Data:** refreshed from WoW Forever client build 1.60.1.71619 and ForeverDB 2026-12-28.
